@@ -34,11 +34,11 @@ start: setup
     log info "Start: Starting control loop"
     while true {
         log info "Start: Checking if we have any git updates"
-        let commit_status = (^git ls-remote --heads --quiet | lines | split column -r '\s+' | where $it.column2 =~ $"refs/heads/($GIT_BRANCH)")
+        let commit_status = (^git ls-remote --heads --quiet | lines | split column -r '\s+' | rename commit ref |  where $it.ref =~ $"refs/heads/($GIT_BRANCH)")
         let previous_commit = ($db | query db "SELECT head FROM commits")
-        log info $"Start: stored commit=($previous_commit.head | first ) current commit=($commit_status.column1 | first)"
-        if (($previous_commit.head | first) != ($commit_status.column1 | first)) {
-            let new_commit = ($commit_status.column1 | first)
+        log info $"Start: stored commit=($previous_commit.head | first ) current commit=($commit_status.commit | first)"
+        if (($previous_commit.head | first) != ($commit_status.commit | first)) {
+            let new_commit = ($commit_status.commit | first)
             try {
                 let git_clean_logs = (^git clean -ffdx | lines)
                 let git_pull_logs = (^git pull | lines)
